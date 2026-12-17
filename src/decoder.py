@@ -1,12 +1,12 @@
 from .vocabulary import Vocabulary
 from llm_sdk import Small_LLM_Model
 
-def choose_function_name(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[int], names: list[str]) -> str:
-    targets = [name + '"' for name in names]
+def choose_option(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[int], options: list[str], end_char: str) -> str:
+    targets = [option + end_char for option in options]
     generated = ""
     ids = list(prompt_ids)
 
-    while not generated.endswith('"'):
+    while not generated.endswith(end_char):
         logits = model.get_logits_from_input_ids(ids)
         masked = [float("-inf")] * len(logits)
         allowed_ids: list[int] = []
@@ -92,25 +92,3 @@ def generate_string(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[
         generated += token
     return generated
     
-def choose_option(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[int], options: list[str], end_char: str) -> str:
-    targets = [option + end_char for option in options]
-    generated = ""
-    ids = list(prompt_ids)
-
-    while not generated.endswith(end_char):
-        logits = model.get_logits_from_input_ids(ids)
-        masked = [float("-inf")] * len(logits)
-        allowed_ids: list[int] = []
-        for token_id, token in vocab.id_to_token.items():
-            if token == "":
-                continue
-            if any(t.startswith(generated + token) for t in targets):
-                allowed_ids.append(token_id)
-        if not allowed_ids:
-            raise ValueError("No tokens were found for the function name")
-        for token_id in allowed_ids:
-            masked[token_id] = logits[token_id]
-        best_id = masked.index(max(masked))
-        ids.append(best_id)
-        generated += vocab.id_to_token[best_id]
-    return generated[:-1]
