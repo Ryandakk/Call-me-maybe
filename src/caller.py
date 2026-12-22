@@ -16,22 +16,20 @@ def generate_call(model: Small_LLM_Model, vocab: Vocabulary, functions: list[Fun
     names = [func.name for func in functions]
     name = choose_option(model, vocab, encode(model, text), names, '"')
 
-    by_name = {func.name: func for func in functions}
-    func = by_name[name]
-    text += name + '", "parameters : {'
+    text += name + '", "parameters" : {'
 
     for func in functions:
-        if func == name:
+        if func.name == name:
             chosen = func
-    parameters: dict{str, Any} = {}
+    parameters: dict[str, Any] = {}
     param_names = list(func.parameters.keys())
 
-    for param_name, spec in chosen.parameters.items:
+    for param_name, spec in chosen.parameters.items():
         if param_name == param_names[-1]:
             end_char = "}"
         else:
             end_char = ","
-        text += f'"{param_name}":'
+        text += f'"{param_name}": '
         if spec.type == "string":
             value = generate_string(model, vocab, encode(model, text + '"'))
         elif spec.type == "boolean":
