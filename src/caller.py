@@ -1,7 +1,7 @@
 from typing import Any
 
 from llm_sdk import Small_LLM_Model
-
+import json
 from .decoder import choose_option, generate_number, generate_string
 from .models import FunctionCallResult, FunctionDefinition
 from .prompt import build_prompt
