@@ -1,3 +1,5 @@
+"""Entry point: run with `uv run python -m src`."""
+
 import argparse
 import sys
 
@@ -8,8 +10,10 @@ from .file_io import load_functions, load_prompts, save_results
 from .models import FunctionCallResult
 from .vocabulary import load_vocabulary
 
+
 def main() -> None:
-    parser= argparse.ArgumentParser(
+    """Read the inputs, run every prompt, and save the results."""
+    parser = argparse.ArgumentParser(
         description="Turn natural language questions into function calls."
     )
     parser.add_argument("--functions_definition",
@@ -25,11 +29,11 @@ def main() -> None:
         if len(functions) == 0:
             raise ValueError("The functions file contains no functions")
         print("Loading Model...")
-        model= Small_LLM_Model()
+        model = Small_LLM_Model()
         vocab = load_vocabulary(model.get_path_to_vocab_file())
         results: list[FunctionCallResult] = []
         for item in prompts:
-            print (f"Processing {item.prompt}")
+            print(f"Processing {item.prompt}")
             try:
                 result = generate_call(model, vocab, functions, item.prompt)
                 results.append(result)
@@ -43,6 +47,7 @@ def main() -> None:
     except Exception as e:
         print(f"Unexpected error : {e}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

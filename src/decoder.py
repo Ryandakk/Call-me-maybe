@@ -1,7 +1,17 @@
+"""Constrained decoding: the model may only choose valid tokens."""
+
 from .vocabulary import Vocabulary
 from llm_sdk import Small_LLM_Model
 
-def choose_option(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[int], options: list[str], end_char: str) -> str:
+
+def choose_option(
+    model: Small_LLM_Model,
+    vocab: Vocabulary,
+    prompt_ids: list[int],
+    options: list[str],
+    end_char: str,
+) -> str:
+    """Let the model pick one of the options, ending with end_char."""
     targets = [option + end_char for option in options]
     generated = ""
     ids = list(prompt_ids)
@@ -25,7 +35,13 @@ def choose_option(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[in
     return generated[:-1]
 
 
-def generate_number(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[int], end_char: str) -> float:
+def generate_number(
+    model: Small_LLM_Model,
+    vocab: Vocabulary,
+    prompt_ids: list[int],
+    end_char: str,
+) -> float:
+    """Let the model write a number, then stop at end_char."""
     generated = ""
     ids = list(prompt_ids)
     for _ in range(20):
@@ -56,8 +72,8 @@ def generate_number(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[
         raise ValueError(f"Model produced an invalid number: {generated!r}")
 
 
-
 def is_number_start(text: str) -> bool:
+    """Check that text could still grow into a valid number."""
     for char in text:
         if char not in "0123456789-.":
             return False
@@ -67,8 +83,14 @@ def is_number_start(text: str) -> bool:
         return False
     return True
 
-def generate_string(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[int]) -> str:
-    ids= list(prompt_ids)
+
+def generate_string(
+    model: Small_LLM_Model,
+    vocab: Vocabulary,
+    prompt_ids: list[int],
+) -> str:
+    """Let the model write a string, then stop at the closing quote."""
+    ids = list(prompt_ids)
     generated: str = ""
 
     for _ in range(50):
@@ -91,4 +113,3 @@ def generate_string(model: Small_LLM_Model, vocab: Vocabulary, prompt_ids: list[
             break
         generated += token
     return generated
-    

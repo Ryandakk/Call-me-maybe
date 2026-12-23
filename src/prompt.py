@@ -1,6 +1,10 @@
+"""Build the text the model reads before answering."""
+
 from .models import FunctionDefinition
 
+
 def build_prompt(functions: list[FunctionDefinition], question: str) -> str:
+    """Build the text the model reads before answering."""
     lines: list[str] = [
         "You are a function calling assistant. "
         "Pick the right function and its arguments.",
@@ -17,4 +21,3 @@ def build_prompt(functions: list[FunctionDefinition], question: str) -> str:
     lines.append(f"Question: {question}")
     lines.append('Answer: {"name": "')
     return "\n".join(lines)
-        
